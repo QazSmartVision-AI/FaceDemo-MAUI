@@ -36,7 +36,6 @@
 
 ```text
 FaceDemo-MAUI/
-├── FaceDemo-MAUI.sln     Visual Studio solution
 ├── FaceDemo/             Face Demo for Android and iOS
 ├── FaceDemoPro/          Face Demo Pro for Android and iOS
 ├── Quickstart/           SDK exercises (Android and iOS) and shared Quickstart code
