@@ -1,0 +1,25 @@
+<Project>
+  <PropertyGroup>
+    <!-- The iOS SDK xcframework lives beside this file, inside the binding project. -->
+    <QsvIosSdk Condition="'$(QsvIosSdk)' == ''">$(MSBuildThisFileDirectory)$(QsvIosFramework).xcframework</QsvIosSdk>
+    <QsvBridgeFramework>$(MSBuildProjectDirectory)/obj/qsv-ios/$(Configuration)/QsvMauiBridge.framework</QsvBridgeFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)IosNative.cs" Link="Platforms/iOS/IosNative.cs" />
+    <!-- The live-camera handler needs the app's QsvCameraView control; photo-only apps (Quickstart)
+         opt out with QsvIosCamera=false. -->
+    <Compile Include="$(MSBuildThisFileDirectory)QsvCameraViewHandler.cs" Link="Platforms/iOS/QsvCameraViewHandler.cs"
+             Condition="'$(QsvIosCamera)' != 'false'" />
+    <NativeReference Include="$(QsvIosSdk)" Kind="Framework" />
+    <NativeReference Include="$(QsvBridgeFramework)" Kind="Framework" />
+    <!-- Only set the app icon here if the project ships one. -->
+    <MauiIcon Include="Resources/AppIcon/appicon.png" Color="#0A2A5C"
+              Condition="Exists('$(MSBuildProjectDirectory)/Resources/AppIcon/appicon.png')" />
+  </ItemGroup>
+  <Target Name="BuildQsvIosBridge" BeforeTargets="_ExpandNativeReferences"
+          Inputs="$(MSBuildThisFileDirectory)Bridge.swift;$(MSBuildThisFileDirectory)build-bridge.sh;$(QsvIosSdk)/ios-arm64/$(QsvIosFramework).framework/$(QsvIosFramework)"
+          Outputs="$(QsvBridgeFramework)/QsvMauiBridge;$(QsvBridgeFramework)/Info.plist">
+    <Error Condition="'$(RuntimeIdentifier)' != 'ios-arm64'" Text="The packaged Face SDK contains only an iPhone device slice. Build with -r ios-arm64." />
+    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)build-bridge.sh&quot; &quot;$(QsvIosEdition)&quot; &quot;$(QsvIosSdk)&quot; &quot;$(QsvBridgeFramework)&quot;" />
+  </Target>
+</Project>

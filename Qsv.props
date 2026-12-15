@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Shared Android build settings (.NET 10 SDK). -->
+    <QsvAndroidTargetFramework>net10.0-android</QsvAndroidTargetFramework>
+    <QsvCameraXVersion>1.6.2</QsvCameraXVersion>
+  </PropertyGroup>
+</Project>

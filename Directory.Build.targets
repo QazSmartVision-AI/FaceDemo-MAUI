@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(UseMaui)' == 'true'">
+    <Compile Include="$(MSBuildThisFileDirectory)MauiUi.cs" Link="MauiUi.cs" />
+  </ItemGroup>
+</Project>

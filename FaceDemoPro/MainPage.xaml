@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:FaceDemo"
+             x:Class="FaceDemo.MainPage"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F9F9FF, Dark=#111318}"
+             Title="Face Demo Pro">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout>
+                <VerticalStackLayout Padding="24,26,24,28" Spacing="8">
+                    <VerticalStackLayout.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Offset="0" Color="#0A2A5C" />
+                            <GradientStop Offset="1" Color="#2F74E0" />
+                        </LinearGradientBrush>
+                    </VerticalStackLayout.Background>
+                    <HorizontalStackLayout Spacing="12" Margin="0,0,0,16">
+                        <Image Source="qsv_brand.png" WidthRequest="40" HeightRequest="40" />
+                        <Label Text="QazSmartVision.ai" TextColor="White" FontSize="18"
+                               FontAttributes="Bold" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                    <Label Text="Face Demo Pro" TextColor="White" FontSize="34" FontAttributes="Bold" />
+                    <Label Text="On-device face recognition, liveness detection and face attributes" TextColor="#A9D0F5" FontSize="15" />
+                </VerticalStackLayout>
+                <VerticalStackLayout Padding="16" Spacing="12">
+                    <local:HomeCard x:Name="EnrollButton" Heading="Enroll face" Caption="Add a person from a photo or the camera"
+                                    Icon="＋" Clicked="OnEnroll" IsEnabled="False" />
+                    <local:HomeCard x:Name="IdentifyButton" Heading="Identify face" Caption="Recognize a person live or from a photo"
+                                    Icon="⌖" Clicked="OnIdentify" IsEnabled="False" />
+                    <local:HomeCard x:Name="EnrolledButton" Heading="Enrolled faces" Caption="0 people"
+                                    Icon="♙" Clicked="OnEnrolled" />
+                    <local:HomeCard x:Name="LicenseCard" Heading="License" Caption="Checking…"
+                                    Icon="✓" Clicked="OnLicense" />
+                    <ActivityIndicator x:Name="Busy" IsVisible="False" IsRunning="False" />
+                    <Label x:Name="MessageLabel" TextColor="#BA1A1A" IsVisible="False"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid x:Name="SourceOverlay" IsVisible="False" BackgroundColor="#66000000">
+            <BoxView Color="Transparent">
+                <BoxView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCancelSource" />
+                </BoxView.GestureRecognizers>
+            </BoxView>
+            <Border StrokeThickness="0" StrokeShape="RoundRectangle 24,24,0,0"
+                    VerticalOptions="End" Padding="16,12,16,18"
+                    BackgroundColor="{AppThemeBinding Light=#EEF0F9, Dark=#252831}">
+                <VerticalStackLayout Spacing="6">
+                    <BoxView Color="#828692" WidthRequest="32" HeightRequest="4" CornerRadius="2"
+                             HorizontalOptions="Center" Margin="0,0,0,8" />
+                    <Label x:Name="SourceTitle" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    <Button x:Name="SourceCamera" HorizontalOptions="Fill" Clicked="OnCameraSource"
+                            BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=#171B25, Dark=#EAEDF6}" />
+                    <Button Text="Choose from gallery" Clicked="OnGallerySource"
+                            BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=#171B25, Dark=#EAEDF6}" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

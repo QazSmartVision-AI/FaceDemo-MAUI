@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Qsv.props" />
+
+  <PropertyGroup>
+    <TargetFramework>$(QsvAndroidTargetFramework)</TargetFramework>
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Distinct root namespace so this binds alongside the basic one if ever referenced together
+         (apps reference exactly one). The bound Java types keep their AI.Qazsmartvision.Facesdk names. -->
+    <RootNamespace>Qsvface.Binding.Pro</RootNamespace>
+    <AssemblyName>Qsvface.Binding.Pro</AssemblyName>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(DesignTimeBuild)' == 'true'">
+    <!-- The AAR has no Android resources. Keep the editor's binding generator
+         from resolving a resource designer assembly before it exists. -->
+    <AndroidUseDesignerAssembly>false</AndroidUseDesignerAssembly>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Binds the QazSmartVision Face SDK Pro AAR (adds face attributes). -->
+    <AndroidLibrary Include="qsvface-pro.aar" Bind="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- iOS bridge sources ship in this package (self-contained, like the sibling plugins) but are
+         compiled into the app via Ios.targets, never into this Android binding. -->
+    <Compile Remove="IosNative.cs" />
+    <Compile Remove="QsvCameraViewHandler.cs" />
+  </ItemGroup>
+
+  <!-- The editor can reach the binding parser before it has collected the AAR's extracted JARs. -->
+  <Target Name="IncludeDesignTimeBindingJars"
+          BeforeTargets="_ExportJarToXml"
+          Condition="'$(DesignTimeBuild)' == 'true'">
+    <ItemGroup>
+      <InputJar Include="$(IntermediateOutputPath)library_project_jars/**/*.jar" Exclude="@(InputJar)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

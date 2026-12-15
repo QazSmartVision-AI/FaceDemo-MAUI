@@ -1,0 +1,5 @@
+<metadata>
+  <attr path="/api/package[@name='ai.qazsmartvision.facesdk']/class[@name='FaceException']/field[@name='code']" name="managedName">ErrorCode</attr>
+  <attr path="/api/package[@name='ai.qazsmartvision.facesdk']/class[@name='FaceAttributes']/field[@name='emotion']" name="managedName">DetectedEmotion</attr>
+  <attr path="/api/package[@name='ai.qazsmartvision.facesdk']/class[@name='FaceAttributes']/field[@name='gender']" name="managedName">DetectedGender</attr>
+</metadata>

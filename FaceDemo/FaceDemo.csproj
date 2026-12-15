@@ -1,0 +1,95 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<Import Project="../Qsv.props" />
+
+	<PropertyGroup>
+		<!-- Multi-target so IDEs (VS Code / Rider) can pick the platform; on macOS both Android and
+		     iOS are offered. Pass -p:QsvPlatform=ios|android to narrow the build from the CLI.
+		     The Face SDK ships an Android AAR (ARM) + an iOS device-only XCFramework. -->
+		<TargetFrameworks>$(QsvAndroidTargetFramework)</TargetFrameworks>
+		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(QsvAndroidTargetFramework);net10.0-ios</TargetFrameworks>
+		<TargetFrameworks Condition="'$(QsvPlatform)' == 'ios'">net10.0-ios</TargetFrameworks>
+		<TargetFrameworks Condition="'$(QsvPlatform)' == 'android'">$(QsvAndroidTargetFramework)</TargetFrameworks>
+		<!-- The Face SDK is built for ARM devices only. -->
+		<RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64;android-arm</RuntimeIdentifiers>
+		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">ios-arm64</RuntimeIdentifier>
+		<QsvIosEdition>basic</QsvIosEdition>
+		<QsvIosFramework>QSVFace</QsvIosFramework>
+
+		<!-- Note for MacCatalyst:
+		The default runtime is maccatalyst-x64, except in Release config, in which case the default is maccatalyst-x64;maccatalyst-arm64.
+		When specifying both architectures, use the plural <RuntimeIdentifiers> instead of the singular <RuntimeIdentifier>.
+		The Mac App Store will NOT accept apps with ONLY maccatalyst-arm64 indicated;
+		either BOTH runtimes must be indicated or ONLY macatalyst-x64. -->
+		<!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>FaceDemo</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<!-- Display name -->
+		<ApplicationTitle>Face Demo</ApplicationTitle>
+
+		<!-- App Identifier (matches the development license for the Face SDK). -->
+		<ApplicationId>ai.qazsmartvision.facedemo</ApplicationId>
+
+		<!-- Versions -->
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<!-- To develop, package, and publish an app to the Microsoft Store, see: https://aka.ms/MauiTemplateUnpackaged -->
+		<WindowsPackageType>None</WindowsPackageType>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">16.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'tizen'">6.5</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<!-- Splash Screen -->
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128" />
+
+		<!-- Images -->
+		<MauiImage Include="Resources\Images\*" />
+		<MauiImage Update="Resources\Images\dotnet_bot.png" Resize="True" BaseSize="300,185" />
+		
+		<!-- Custom Fonts -->
+		<MauiFont Include="Resources\Fonts\*" />
+
+		<!-- Raw Assets (also remove the "Resources\Raw" prefix) -->
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<!-- The C# binding of the QazSmartVision Face SDK AAR. -->
+		<ProjectReference Include="..\Qsvface.Binding\Qsvface.Binding.csproj" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<!-- Align Fragment + Fragment.Ktx so CameraX doesn't pull mismatched versions
+		     (duplicate androidx.fragment.app.FragmentManagerKt → D8 failure otherwise). -->
+		<PackageReference Include="Xamarin.AndroidX.Fragment" Version="1.9.0" />
+		<PackageReference Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.0" />
+		<PackageReference Include="Xamarin.AndroidX.Collection.Ktx" Version="1.6.0.1" />
+	</ItemGroup>
+
+	<ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<!-- CameraX for the real-time live camera (per-frame analysis). -->
+		<PackageReference Include="Xamarin.AndroidX.Camera.Core" Version="$(QsvCameraXVersion)" />
+		<PackageReference Include="Xamarin.AndroidX.Camera.Camera2" Version="$(QsvCameraXVersion)" />
+		<PackageReference Include="Xamarin.AndroidX.Camera.Lifecycle" Version="$(QsvCameraXVersion)" />
+		<PackageReference Include="Xamarin.AndroidX.Camera.View" Version="$(QsvCameraXVersion)" />
+	</ItemGroup>
+
+	<Import Project="../Qsvface.Binding/Ios.targets" Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'" />
+</Project>

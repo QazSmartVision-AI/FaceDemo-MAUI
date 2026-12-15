@@ -1,0 +1,3 @@
+<metadata>
+  <attr path="/api/package[@name='ai.qazsmartvision.facesdk']/class[@name='FaceException']/field[@name='code']" name="managedName">ErrorCode</attr>
+</metadata>

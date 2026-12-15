@@ -1,0 +1,14 @@
+.vs/
+.vscode/
+/FaceDemo/bin
+/FaceDemo/obj
+/FaceDemoPro/obj
+/Quickstart/obj
+/Quickstart_pro/obj
+/Quickstart_pro/bin
+/Quickstart/bin
+/FaceDemoPro/bin
+/Qsvface.Binding.Pro/bin
+/Qsvface.Binding.Pro/obj
+/Qsvface.Binding/bin
+/Qsvface.Binding/obj
