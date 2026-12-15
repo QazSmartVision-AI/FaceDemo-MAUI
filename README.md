@@ -182,6 +182,41 @@ Store a template with `FaceTemplate.ToByteArray()` and restore it with `FaceTemp
 
 ## Licenses
 
-Face SDK development licenses are included in `Services/Licenses.cs` for Face Demo and Face Demo Pro, and in `DevelopmentLicense.cs` for each Quickstart project. The SDK checks the license locally against the edition, platform, and app identifier. Apple provisioning and the Face SDK license are both required for a signed iOS device build.
+The SDK needs a license to run. Each license covers one SDK edition (Face SDK or Face SDK Pro), one
+platform, and one or more application IDs (Android) or bundle identifiers (iOS). The sample apps
+include development licenses for each app's identifier, valid through December 31, 2027, in
+`Services/Licenses.cs` (Face Demo and Face Demo Pro) and `DevelopmentLicense.cs` (Quickstart). They
+don't unlock your own app. The SDK checks the license locally against the edition, platform and app
+identifier, and Apple provisioning is required in addition to the license for a signed iOS device build.
+
+### Get a license
+
+Licenses are per platform. If you ship on both Android and iOS, get one license for each.
+
+**Free 30-day trial (self-service).** Sign up at [lic.qazsmartvision.com](https://lic.qazsmartvision.com/)
+with your company name and work email. The sign-in code arrives by email. Then:
+
+1. Choose **Face SDK** or **Face SDK Pro**, and **Android** or **iOS**.
+2. Enter your application ID or bundle identifier, for example `com.yourcompany.yourapp`. You can
+   enter several, one per line or separated by commas, or a prefix ending in `.*` to cover every
+   ID under it.
+3. Click **Generate trial license**. The key appears in a dialog. Copy it, and it stays under
+   **License history**. Download the `.txt` file if you prefer.
+
+Android application IDs use only letters, digits and underscores, and each part starts with a
+letter, so a hyphen is rejected. iOS bundle identifiers use letters, digits, hyphens and dots, and
+must not contain underscores. Use the IDs from your project's Android application ID and iOS
+bundle identifier.
+
+**Perpetual license (paid).** For a license with no expiry date, or for longer terms, email
+[info@qazsmartvision.com](mailto:info@qazsmartvision.com) with your company, the platforms and
+edition you need, and your application IDs or bundle identifiers. Our team issues the license after
+payment, and it appears in your License history.
+
+### Use your license
+
+Replace the entry for your app in `Services/Licenses.cs` (or `DevelopmentLicense.cs` for a Quickstart
+project), under the platform and ID of your app, then rebuild. Your license keys are private to your
+company, so keep your copy of those files out of public source control.
 
 The SDK binaries and bundled models are proprietary. For production use, request a license for your edition, platforms, and application or bundle IDs. [Email QazSmartVision](mailto:info@qazsmartvision.com)
