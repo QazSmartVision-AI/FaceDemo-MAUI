@@ -188,10 +188,7 @@ and your application IDs. Our team issues the license after payment.
 ### Use your license
 
 Replace the entry for your app in `Services/Licenses.cs`, under the platform and ID of your app,
-then rebuild. Your license keys are private to your company, so keep your copy of that file out of
-public source control.
-
-The SDK binaries and bundled models are proprietary. For production use, request a license for your edition, platforms, and application or bundle IDs. [Email QazSmartVision](mailto:info@qazsmartvision.com)
+then rebuild.
 
 ## Support
 
