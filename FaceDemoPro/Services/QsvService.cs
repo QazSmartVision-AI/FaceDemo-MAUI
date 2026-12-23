@@ -131,6 +131,36 @@ public sealed class QsvService
 #endif
 
     /// <summary>Closest enrolled person (best score across their templates), or null if none enrolled.</summary>
+    /// <summary>Every face in a photo, with its liveness, sharpness, template and crop, in detection order.</summary>
+    public IReadOnlyList<PhotoAnalysis> AnalyzeEach(string path)
+    {
+#if IOS
+        var payload = IosNative.ReadAndFree(IosNative.Analyze(IosEngine, path, out var error));
+        if (payload is null)
+            throw new InvalidOperationException(IosNative.ReadAndFree(error) ?? "The image could not be analyzed.");
+
+        var frame = JsonSerializer.Deserialize(payload, IosJsonContext.Default.LiveFrame)
+            ?? throw new InvalidOperationException("The SDK returned no photo result.");
+        return frame.Faces
+            .Where(f => f.Template is not null)
+            .Select(f => new PhotoAnalysis(f.Liveness ?? 0, f.Sharpness, f.Template!, f.Crop ?? "", 1))
+            .ToList();
+#else
+        var engine = _engine ?? throw new InvalidOperationException("Face SDK not ready.");
+        using var bitmap = DecodeUpright(path, 1600);
+        var faces = engine.Detect(bitmap);
+        var result = new List<PhotoAnalysis>();
+        if (faces is null) return result;
+        foreach (var face in faces)
+        {
+            float liveness = engine.CheckLiveness(bitmap, face)!.Score;
+            byte[] template = engine.ExtractTemplate(bitmap, face)!.ToByteArray()!;
+            result.Add(new PhotoAnalysis(liveness, face.Sharpness, template, CropFace(bitmap, face), 1));
+        }
+        return result;
+#endif
+    }
+
     public Match? Search(byte[] probe) => Search(probe, 1).FirstOrDefault();
 
     public IReadOnlyList<Match> Search(byte[] probe, int limit)

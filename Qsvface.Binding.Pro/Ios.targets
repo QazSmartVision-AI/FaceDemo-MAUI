@@ -2,7 +2,12 @@
   <PropertyGroup>
     <!-- The iOS SDK xcframework lives beside this file, inside the binding project. -->
     <QsvIosSdk Condition="'$(QsvIosSdk)' == ''">$(MSBuildThisFileDirectory)$(QsvIosFramework).xcframework</QsvIosSdk>
-    <QsvBridgeFramework>$(MSBuildProjectDirectory)/obj/qsv-ios/$(Configuration)/QsvMauiBridge.framework</QsvBridgeFramework>
+    <!-- Device builds use the ios-arm64 slice; simulator builds (-r iossimulator-arm64) use ios-arm64-simulator. -->
+    <QsvIosSlice Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64'">ios-arm64-simulator</QsvIosSlice>
+    <QsvIosSlice Condition="'$(QsvIosSlice)' == ''">ios-arm64</QsvIosSlice>
+    <QsvIosPlatform Condition="'$(QsvIosSlice)' == 'ios-arm64-simulator'">simulator</QsvIosPlatform>
+    <QsvIosPlatform Condition="'$(QsvIosPlatform)' == ''">device</QsvIosPlatform>
+    <QsvBridgeFramework>$(MSBuildProjectDirectory)/obj/qsv-ios/$(Configuration)/$(QsvIosSlice)/QsvMauiBridge.framework</QsvBridgeFramework>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)IosNative.cs" Link="Platforms/iOS/IosNative.cs" />
@@ -17,9 +22,9 @@
               Condition="Exists('$(MSBuildProjectDirectory)/Resources/AppIcon/appicon.png')" />
   </ItemGroup>
   <Target Name="BuildQsvIosBridge" BeforeTargets="_ExpandNativeReferences"
-          Inputs="$(MSBuildThisFileDirectory)Bridge.swift;$(MSBuildThisFileDirectory)build-bridge.sh;$(QsvIosSdk)/ios-arm64/$(QsvIosFramework).framework/$(QsvIosFramework)"
+          Inputs="$(MSBuildThisFileDirectory)Bridge.swift;$(MSBuildThisFileDirectory)build-bridge.sh;$(QsvIosSdk)/$(QsvIosSlice)/$(QsvIosFramework).framework/$(QsvIosFramework)"
           Outputs="$(QsvBridgeFramework)/QsvMauiBridge;$(QsvBridgeFramework)/Info.plist">
-    <Error Condition="'$(RuntimeIdentifier)' != 'ios-arm64'" Text="The packaged Face SDK contains only an iPhone device slice. Build with -r ios-arm64." />
-    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)build-bridge.sh&quot; &quot;$(QsvIosEdition)&quot; &quot;$(QsvIosSdk)&quot; &quot;$(QsvBridgeFramework)&quot;" />
+    <Error Condition="'$(RuntimeIdentifier)' != 'ios-arm64' And '$(RuntimeIdentifier)' != 'iossimulator-arm64'" Text="Build iOS with -r ios-arm64 (device) or -r iossimulator-arm64 (Simulator)." />
+    <Exec Command="bash &quot;$(MSBuildThisFileDirectory)build-bridge.sh&quot; &quot;$(QsvIosEdition)&quot; &quot;$(QsvIosSdk)&quot; &quot;$(QsvBridgeFramework)&quot; &quot;$(QsvIosPlatform)&quot;" />
   </Target>
 </Project>

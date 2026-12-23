@@ -9,8 +9,8 @@
 		<TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(QsvAndroidTargetFramework);net10.0-ios</TargetFrameworks>
 		<TargetFrameworks Condition="'$(QsvPlatform)' == 'ios'">net10.0-ios</TargetFrameworks>
 		<TargetFrameworks Condition="'$(QsvPlatform)' == 'android'">$(QsvAndroidTargetFramework)</TargetFrameworks>
-		<!-- The Face SDK is built for ARM devices only. -->
-		<RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64;android-arm</RuntimeIdentifiers>
+		<!-- The Face SDK includes arm64, arm, x64 and x86 Android libraries. -->
+		<RuntimeIdentifiers Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">android-arm64;android-arm;android-x64;android-x86</RuntimeIdentifiers>
 		<RuntimeIdentifier Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">ios-arm64</RuntimeIdentifier>
 		<QsvIosEdition>basic</QsvIosEdition>
 		<QsvIosFramework>QSVFace</QsvIosFramework>

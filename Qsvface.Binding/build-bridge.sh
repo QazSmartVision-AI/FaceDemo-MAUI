@@ -3,6 +3,8 @@ set -euo pipefail
 edition=$1
 sdk_xcframework=$2
 output=$3
+# Read before the edition block below resets the positional arguments.
+platform=${4:-device}
 bridge_source="$(cd "$(dirname "$0")" && pwd)/Bridge.swift"
 if [[ "$edition" == pro ]]; then
     sdk_name=QSVFacePro
@@ -11,14 +13,26 @@ else
     sdk_name=QSVFace
     set --
 fi
-slice="$sdk_xcframework/ios-arm64"
+# "device" (default) builds for iPhone hardware; "simulator" builds for the iOS Simulator on Apple silicon.
+if [[ "$platform" == simulator ]]; then
+    slice_name=ios-arm64-simulator
+    sdk_id=iphonesimulator
+    target=arm64-apple-ios16.0-simulator
+    supported=iPhoneSimulator
+else
+    slice_name=ios-arm64
+    sdk_id=iphoneos
+    target=arm64-apple-ios16.0
+    supported=iPhoneOS
+fi
+slice="$sdk_xcframework/$slice_name"
 if [[ ! -f "$slice/$sdk_name.framework/$sdk_name" ]]; then
-    echo "Missing iPhone device slice in $sdk_xcframework" >&2
+    echo "Missing $slice_name slice in $sdk_xcframework" >&2
     exit 1
 fi
 mkdir -p "$output"
-sdk_path=$(xcrun --sdk iphoneos --show-sdk-path)
-xcrun --sdk iphoneos swiftc -sdk "$sdk_path" -target arm64-apple-ios16.0 \
+sdk_path=$(xcrun --sdk "$sdk_id" --show-sdk-path)
+xcrun --sdk "$sdk_id" swiftc -sdk "$sdk_path" -target "$target" \
     -module-cache-path "$output/../swift-module-cache" \
     -O -emit-library -module-name QsvMauiBridge "$@" \
     -F "$slice" -framework "$sdk_name" \
@@ -38,3 +52,4 @@ cat > "$output/Info.plist" <<'PLIST'
 <key>MinimumOSVersion</key><string>16.0</string>
 </dict></plist>
 PLIST
+sed -i '' "s/<string>iPhoneOS<\/string>/<string>$supported<\/string>/" "$output/Info.plist"

@@ -9,28 +9,30 @@
     <Grid>
         <ScrollView>
             <VerticalStackLayout>
-                <VerticalStackLayout Padding="24,26,24,28" Spacing="8">
+                <VerticalStackLayout x:Name="Header" Padding="24,12,24,16" Spacing="8">
                     <VerticalStackLayout.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                             <GradientStop Offset="0" Color="#0A2A5C" />
                             <GradientStop Offset="1" Color="#2F74E0" />
                         </LinearGradientBrush>
                     </VerticalStackLayout.Background>
-                    <HorizontalStackLayout Spacing="12" Margin="0,0,0,16">
+                    <HorizontalStackLayout Spacing="12" Margin="0,0,0,4">
                         <Image Source="qsv_brand.png" WidthRequest="40" HeightRequest="40" />
-                        <Label Text="QazSmartVision.ai" TextColor="White" FontSize="18"
+                        <Label Text="QazSmartVision.AI" TextColor="White" FontSize="18"
                                FontAttributes="Bold" VerticalOptions="Center" />
                     </HorizontalStackLayout>
-                    <Label Text="Face Demo Pro" TextColor="White" FontSize="34" FontAttributes="Bold" />
-                    <Label Text="On-device face recognition, liveness detection and face attributes" TextColor="#A9D0F5" FontSize="15" />
+                    <Label x:Name="TitleLabel" Text="Face Demo Pro" TextColor="White" FontSize="28" FontAttributes="Bold" />
+                    <Label x:Name="TaglineLabel" Text="On-device face recognition, liveness detection and face attributes" TextColor="#A9D0F5" FontSize="14" />
                 </VerticalStackLayout>
-                <VerticalStackLayout Padding="16" Spacing="12">
+                <VerticalStackLayout x:Name="CardList" Padding="16" Spacing="8">
                     <local:HomeCard x:Name="EnrollButton" Heading="Enroll face" Caption="Add a person from a photo or the camera"
                                     Icon="＋" Clicked="OnEnroll" IsEnabled="False" />
                     <local:HomeCard x:Name="IdentifyButton" Heading="Identify face" Caption="Recognize a person live or from a photo"
                                     Icon="⌖" Clicked="OnIdentify" IsEnabled="False" />
                     <local:HomeCard x:Name="EnrolledButton" Heading="Enrolled faces" Caption="0 people"
                                     Icon="♙" Clicked="OnEnrolled" />
+                    <local:HomeCard x:Name="QuickstartButton" Heading="Quickstart" Caption="Add the SDK, read a first result"
+                                    Icon="▤" Clicked="OnQuickstart" />
                     <local:HomeCard x:Name="LicenseCard" Heading="License" Caption="Checking…"
                                     Icon="✓" Clicked="OnLicense" />
                     <ActivityIndicator x:Name="Busy" IsVisible="False" IsRunning="False" />
@@ -53,6 +55,8 @@
                              HorizontalOptions="Center" Margin="0,0,0,8" />
                     <Label x:Name="SourceTitle" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" />
                     <Button x:Name="SourceCamera" HorizontalOptions="Fill" Clicked="OnCameraSource"
+                            BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=#171B25, Dark=#EAEDF6}" />
+                    <Button x:Name="SourcePhoto" HorizontalOptions="Fill" Clicked="OnPhotoSource" IsVisible="False"
                             BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=#171B25, Dark=#EAEDF6}" />
                     <Button Text="Choose from gallery" Clicked="OnGallerySource"
                             BackgroundColor="Transparent" TextColor="{AppThemeBinding Light=#171B25, Dark=#EAEDF6}" />

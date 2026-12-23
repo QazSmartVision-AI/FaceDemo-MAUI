@@ -16,6 +16,23 @@ public partial class MainPage : ContentPage
     {
         InitializeComponent();
         _qsv = qsv;
+        ApplyLayout();
+    }
+
+    /// <summary>Sizes the home page for shorter (under 720dp) or taller phones, as the Android demo does.</summary>
+    private void ApplyLayout()
+    {
+        var display = DeviceDisplay.MainDisplayInfo;
+        bool tall = display.Height / display.Density >= 720;
+        Header.Padding = tall ? new Thickness(24, 14, 24, 18) : new Thickness(24, 12, 24, 16);
+        TitleLabel.FontSize = tall ? 36 : 28;
+        TaglineLabel.FontSize = tall ? 16 : 14;
+        CardList.Padding = tall ? new Thickness(20) : new Thickness(16);
+        CardList.Spacing = tall ? 10 : 8;
+        foreach (var card in new[] { EnrollButton, IdentifyButton, EnrolledButton, QuickstartButton, LicenseCard })
+        {
+            card.ApplySize(tall);
+        }
     }
 
     protected override async void OnAppearing()
@@ -42,7 +59,7 @@ public partial class MainPage : ContentPage
     {
         var source = await ChooseSource("Enroll face", CameraPhoto);
         if (source != CameraPhoto && source != Gallery) return;
-        var analysis = await PickAndAnalyze(capture: source == CameraPhoto);
+        var analysis = await PickAndAnalyze(capture: source == CameraPhoto, onMultiple: ShowEnrollBatch);
         if (analysis is null) return;
 
         var best = _qsv.Search(analysis.Template);
@@ -54,14 +71,14 @@ public partial class MainPage : ContentPage
 
     private async void OnIdentify(object? sender, EventArgs e)
     {
-        var source = await ChooseSource("Identify face", "Live camera");
+        var source = await ChooseSource("Identify face", "Live camera", CameraPhoto);
         if (source == "Live camera")
         {
             await OpenLive();
             return;
         }
-        if (source != Gallery) return;
-        var analysis = await PickAndAnalyze(capture: false);
+        if (source != CameraPhoto && source != Gallery) return;
+        var analysis = await PickAndAnalyze(capture: source == CameraPhoto);
         if (analysis is null) return;
 
         await Navigation.PushModalAsync(new PhotoPage(_qsv, analysis));
@@ -79,6 +96,11 @@ public partial class MainPage : ContentPage
         await Navigation.PushModalAsync(new EnrolledPage(_qsv));
     }
 
+    private async void OnQuickstart(object? sender, EventArgs e)
+    {
+        await Navigation.PushModalAsync(new QuickstartPage(isPro: true));
+    }
+
     private async void OnLicense(object? sender, EventArgs e)
     {
         await this.ShowAlert("Face SDK license", $"{LicenseCard.Caption}\nApp ID {AppInfo.PackageName}", "OK");
@@ -89,16 +111,19 @@ public partial class MainPage : ContentPage
 
     private TaskCompletionSource<string?>? _sourceChoice;
 
-    private Task<string?> ChooseSource(string title, string camera)
+    private Task<string?> ChooseSource(string title, string camera, string? photo = null)
     {
         _sourceChoice = new(TaskCreationOptions.RunContinuationsAsynchronously);
         SourceTitle.Text = title;
         SourceCamera.Text = camera;
+        SourcePhoto.Text = photo ?? "";
+        SourcePhoto.IsVisible = photo is not null;
         SourceOverlay.IsVisible = true;
         return _sourceChoice.Task;
     }
 
     private void OnCameraSource(object? sender, EventArgs e) => FinishSource(SourceCamera.Text);
+    private void OnPhotoSource(object? sender, EventArgs e) => FinishSource(CameraPhoto);
     private void OnGallerySource(object? sender, EventArgs e) => FinishSource(Gallery);
     private void OnCancelSource(object? sender, EventArgs e) => FinishSource(null);
 
@@ -116,7 +141,14 @@ public partial class MainPage : ContentPage
         _sourceChoice = null;
     }
 
-    private async Task<PhotoAnalysis?> PickAndAnalyze(bool capture)
+    /// <summary>A photo with several faces: enroll every face, then show the results.</summary>
+    private async Task ShowEnrollBatch(string path)
+    {
+        var outcomes = await Task.Run(() => Batch.Enroll(_qsv, path));
+        await Navigation.PushModalAsync(BatchPage.ForEnroll(outcomes));
+    }
+
+    private async Task<PhotoAnalysis?> PickAndAnalyze(bool capture, Func<string, Task>? onMultiple = null)
     {
         MessageLabel.IsVisible = false;
         SetBusy(true);
@@ -143,7 +175,12 @@ public partial class MainPage : ContentPage
             }
             var analysis = await Task.Run(() => _qsv.Analyze(path));
             if (analysis is null) { ShowMessage("No face found in that photo."); return null; }
-            if (analysis.FaceCount > 1) { ShowMessage($"{analysis.FaceCount} faces found. Use a photo with one face."); return null; }
+            if (analysis.FaceCount > 1)
+            {
+                if (onMultiple is null) { ShowMessage($"{analysis.FaceCount} faces found. Use a photo with one face."); return null; }
+                await onMultiple(path);
+                return null;
+            }
             return analysis;
         }
         catch (Exception ex) { ShowMessage(ex.Message); return null; }

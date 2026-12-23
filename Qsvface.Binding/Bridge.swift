@@ -22,7 +22,7 @@ private final class Engine {
             let rect = face.bounds
             var result: [String: Any] = ["left": rect.minX, "top": rect.minY, "right": rect.maxX,
                 "bottom": rect.maxY, "sharpness": face.sharpness]
-            if faces.count == 1 {
+            do {
                 result["liveness"] = try sdk.checkLiveness(input, face: face).score
                 result["template"] = try sdk.extractTemplate(input, face: face).serialized().base64EncodedString()
                 let side = min(max(rect.width, rect.height) * 1.4, CGFloat(min(image.width, image.height)))
