@@ -2,10 +2,10 @@
   <PropertyGroup>
     <!-- The iOS SDK xcframework lives beside this file, inside the binding project. -->
     <QsvIosSdk Condition="'$(QsvIosSdk)' == ''">$(MSBuildThisFileDirectory)$(QsvIosFramework).xcframework</QsvIosSdk>
-    <!-- Device builds use the ios-arm64 slice; simulator builds (-r iossimulator-arm64) use ios-arm64-simulator. -->
-    <QsvIosSlice Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64'">ios-arm64-simulator</QsvIosSlice>
+    <!-- Device builds use the ios-arm64 slice; simulator builds (-r iossimulator-arm64) use ios-arm64_x86_64-simulator. -->
+    <QsvIosSlice Condition="'$(RuntimeIdentifier)' == 'iossimulator-arm64'">ios-arm64_x86_64-simulator</QsvIosSlice>
     <QsvIosSlice Condition="'$(QsvIosSlice)' == ''">ios-arm64</QsvIosSlice>
-    <QsvIosPlatform Condition="'$(QsvIosSlice)' == 'ios-arm64-simulator'">simulator</QsvIosPlatform>
+    <QsvIosPlatform Condition="'$(QsvIosSlice)' == 'ios-arm64_x86_64-simulator'">simulator</QsvIosPlatform>
     <QsvIosPlatform Condition="'$(QsvIosPlatform)' == ''">device</QsvIosPlatform>
     <QsvBridgeFramework>$(MSBuildProjectDirectory)/obj/qsv-ios/$(Configuration)/$(QsvIosSlice)/QsvMauiBridge.framework</QsvBridgeFramework>
   </PropertyGroup>

@@ -15,7 +15,7 @@ else
 fi
 # "device" (default) builds for iPhone hardware; "simulator" builds for the iOS Simulator on Apple silicon.
 if [[ "$platform" == simulator ]]; then
-    slice_name=ios-arm64-simulator
+    slice_name=ios-arm64_x86_64-simulator
     sdk_id=iphonesimulator
     target=arm64-apple-ios16.0-simulator
     supported=iPhoneSimulator
